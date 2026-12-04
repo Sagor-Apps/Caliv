@@ -1,0 +1,6 @@
+{
+  "name": "Caliv",
+  "description": "Neumorphic calculator suite with Basic, Scientific, Finance & Money, Date & Time, Math & Geometry, Daily Utilities, Number to Words, and Bangladesh-specific calculators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
