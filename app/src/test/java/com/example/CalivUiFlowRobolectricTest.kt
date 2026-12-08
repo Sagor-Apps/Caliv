@@ -252,4 +252,52 @@ class CalivUiFlowRobolectricTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("bn_result_card").assertExists()
     }
+
+    @Test
+    fun `islamic calculators zakat inheritance hijri prayer and tasbih render and work`() {
+        composeRule.waitForIdle()
+
+        // Zakat
+        composeRule.onNodeWithTag("drawer_menu_button").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_zakat").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("zakat_cash_input").performTextInput("100000")
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("zakat_wealth_result").assertTextContains("2,500")
+
+        // Inheritance
+        composeRule.onNodeWithTag("drawer_menu_button").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_inheritance").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("faraid_gross_input").performTextInput("100000")
+        composeRule.onNodeWithTag("faraid_spouse_HUSBAND").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("faraid_result").assertTextContains("100,000")
+
+        // Hijri Calendar
+        composeRule.onNodeWithTag("drawer_menu_button").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_hijri").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("hijri_result_card").assertExists()
+
+        // Prayer & Qibla
+        composeRule.onNodeWithTag("drawer_menu_button").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_prayer").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("qibla_compass_card").assertExists()
+
+        // Tasbih Counter
+        composeRule.onNodeWithTag("drawer_menu_button").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_tasbih").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("tasbih_tap_orb").performScrollTo().performClick()
+        composeRule.onNodeWithTag("tasbih_tap_orb").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("tasbih_count_text", useUnmergedTree = true).assertTextContains("2")
+    }
 }

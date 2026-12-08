@@ -394,6 +394,11 @@ data class AppStrings(
         CalculatorType.NUMBER_WORDS -> suite.nav.numberWordsTitle
         CalculatorType.GPA -> gpa
         CalculatorType.BMI -> bmi
+        CalculatorType.ZAKAT -> suite.nav.zakatTitle
+        CalculatorType.INHERITANCE -> suite.nav.inheritanceTitle
+        CalculatorType.HIJRI_CALENDAR -> suite.nav.hijriCalendarTitle
+        CalculatorType.PRAYER_QIBLA -> suite.nav.prayerQiblaTitle
+        CalculatorType.TASBIH -> suite.nav.tasbihTitle
     }
 
     fun unitCategoryLabel(category: com.example.domain.engine.UnitCategory): String = when (category) {

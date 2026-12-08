@@ -11,6 +11,7 @@ data class CategoryNavStrings(
     val catMath: String,
     val catUtilities: String,
     val catBangladesh: String,
+    val catIslamic: String,
     val drawerSearchHint: String,
     val noMatchingCalculators: String,
     val resetClear: String,
@@ -26,7 +27,12 @@ data class CategoryNavStrings(
     val goldTitle: String,
     val bengaliCalendarTitle: String,
     val geometryTitle: String,
-    val numberWordsTitle: String
+    val numberWordsTitle: String,
+    val zakatTitle: String,
+    val inheritanceTitle: String,
+    val hijriCalendarTitle: String,
+    val prayerQiblaTitle: String,
+    val tasbihTitle: String
 )
 
 @Immutable
@@ -313,7 +319,8 @@ data class ExpandedSuiteStrings(
     val nav: CategoryNavStrings,
     val fin: FinanceExpandedStrings,
     val math: DateMathExpandedStrings,
-    val util: UtilitiesBdStrings
+    val util: UtilitiesBdStrings,
+    val islamic: IslamicStrings
 )
 
 val EnglishExpandedSuite = ExpandedSuiteStrings(
@@ -324,6 +331,7 @@ val EnglishExpandedSuite = ExpandedSuiteStrings(
         catMath = "Mathematics",
         catUtilities = "Daily Utilities",
         catBangladesh = "Bangladesh Special",
+        catIslamic = "Islamic Calculators",
         drawerSearchHint = "Find a calculator...",
         noMatchingCalculators = "No matching calculator",
         resetClear = "Clear",
@@ -339,7 +347,12 @@ val EnglishExpandedSuite = ExpandedSuiteStrings(
         goldTitle = "Gold (Bhori)",
         bengaliCalendarTitle = "Bengali Calendar",
         geometryTitle = "Geometry",
-        numberWordsTitle = "Number to Words"
+        numberWordsTitle = "Number to Words",
+        zakatTitle = "Zakat & Fitrah",
+        inheritanceTitle = "Inheritance (Faraid)",
+        hijriCalendarTitle = "Hijri Calendar",
+        prayerQiblaTitle = "Prayer & Qibla",
+        tasbihTitle = "Tasbih Counter"
     ),
     fin = FinanceExpandedStrings(
         tabInterest = "Interest",
@@ -563,7 +576,8 @@ val EnglishExpandedSuite = ExpandedSuiteStrings(
         nwGroupingBdLabel = "South Asian Format",
         nwGroupingIntlLabel = "International Format",
         nwEmptyPrompt = "Enter any number above to convert into words"
-    )
+    ),
+    islamic = EnglishIslamicStrings
 )
 
 val BanglaExpandedSuite = ExpandedSuiteStrings(
@@ -574,6 +588,7 @@ val BanglaExpandedSuite = ExpandedSuiteStrings(
         catMath = "গণিত",
         catUtilities = "দৈনন্দিন টুলস",
         catBangladesh = "বাংলাদেশ বিশেষ",
+        catIslamic = "ইসলামিক ক্যালকুলেটর",
         drawerSearchHint = "ক্যালকুলেটর খুঁজুন...",
         noMatchingCalculators = "কোনো ক্যালকুলেটর পাওয়া যায়নি",
         resetClear = "রিসেট",
@@ -589,7 +604,12 @@ val BanglaExpandedSuite = ExpandedSuiteStrings(
         goldTitle = "স্বর্ণ (ভরি)",
         bengaliCalendarTitle = "বাংলা পঞ্জিকা",
         geometryTitle = "জ্যামিতি",
-        numberWordsTitle = "সংখ্যা / টাকা কথায়"
+        numberWordsTitle = "সংখ্যা / টাকা কথায়",
+        zakatTitle = "যাকাত ও ফিতরা",
+        inheritanceTitle = "উত্তরাধিকার (ফারায়েজ)",
+        hijriCalendarTitle = "হিজরি ক্যালেন্ডার",
+        prayerQiblaTitle = "নামাজ ও কিবলা",
+        tasbihTitle = "তসবিহ কাউন্টার"
     ),
     fin = FinanceExpandedStrings(
         tabInterest = "সুদ / মুনাফা",
@@ -813,5 +833,6 @@ val BanglaExpandedSuite = ExpandedSuiteStrings(
         nwGroupingBdLabel = "দেশীয় ফরম্যাট",
         nwGroupingIntlLabel = "আন্তর্জাতিক ফরম্যাট",
         nwEmptyPrompt = "কথায় রূপান্তর দেখতে উপরে একটি সংখ্যা লিখুন"
-    )
+    ),
+    islamic = BanglaIslamicStrings
 )

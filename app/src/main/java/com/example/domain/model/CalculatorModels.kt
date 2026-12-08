@@ -27,7 +27,12 @@ enum class CalculatorType(val routeKey: String) {
     BENGALI_CALENDAR("bengali_calendar"),
     NUMBER_WORDS("number_words"),
     GPA("gpa"),
-    BMI("bmi")
+    BMI("bmi"),
+    ZAKAT("zakat"),
+    INHERITANCE("inheritance"),
+    HIJRI_CALENDAR("hijri_calendar"),
+    PRAYER_QIBLA("prayer_qibla"),
+    TASBIH("tasbih")
 }
 
 @Serializable

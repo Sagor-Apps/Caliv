@@ -23,15 +23,19 @@ import com.example.domain.engine.FuelCalculatorEngine
 import com.example.domain.engine.GeometryCalculatorEngine
 import com.example.domain.engine.GoldCalculatorEngine
 import com.example.domain.engine.GpaCalculatorEngine
+import com.example.domain.engine.HijriCalendarEngine
+import com.example.domain.engine.InheritanceCalculatorEngine
 import com.example.domain.engine.LandCalculatorEngine
 import com.example.domain.engine.MonCalculatorEngine
 import com.example.domain.engine.NumberWordsEngine
 import com.example.domain.engine.PercentageCalculatorEngine
+import com.example.domain.engine.PrayerQiblaEngine
 import com.example.domain.engine.RatioCalculatorEngine
 import com.example.domain.engine.ScientificExpressionEngine
 import com.example.domain.engine.SpeedCalculatorEngine
 import com.example.domain.engine.TimeCalculatorEngine
 import com.example.domain.engine.UnitConverterEngine
+import com.example.domain.engine.ZakatCalculatorEngine
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -203,4 +207,20 @@ object AppModule {
     @Provides
     @Singleton
     fun provideNumberWordsEngine(): NumberWordsEngine = NumberWordsEngine()
+
+    @Provides
+    @Singleton
+    fun provideZakatEngine(): ZakatCalculatorEngine = ZakatCalculatorEngine()
+
+    @Provides
+    @Singleton
+    fun provideInheritanceEngine(): InheritanceCalculatorEngine = InheritanceCalculatorEngine()
+
+    @Provides
+    @Singleton
+    fun provideHijriCalendarEngine(): HijriCalendarEngine = HijriCalendarEngine()
+
+    @Provides
+    @Singleton
+    fun providePrayerQiblaEngine(): PrayerQiblaEngine = PrayerQiblaEngine()
 }

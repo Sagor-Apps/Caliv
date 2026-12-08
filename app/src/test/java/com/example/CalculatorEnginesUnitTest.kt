@@ -513,9 +513,14 @@ class CalculatorEnginesUnitTest {
             CalivIcons.Check,
             CalivIcons.Palette,
             CalivIcons.LightMode,
-            CalivIcons.DarkMode
+            CalivIcons.DarkMode,
+            CalivIcons.CrescentStar,
+            CalivIcons.Explore,
+            CalivIcons.AccountBalanceWallet,
+            CalivIcons.AccountTree,
+            CalivIcons.TouchApp
         )
-        assertEquals(49, icons.size)
+        assertEquals(54, icons.size)
         icons.forEach { assertNotNull(it) }
     }
 }

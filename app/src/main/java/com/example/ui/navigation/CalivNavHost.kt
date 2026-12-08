@@ -42,17 +42,22 @@ import com.example.feature.fuel.FuelCalculatorScreen
 import com.example.feature.geometry.GeometryCalculatorScreen
 import com.example.feature.gold.GoldCalculatorScreen
 import com.example.feature.gpa.GpaCalculatorScreen
+import com.example.feature.hijri.HijriCalendarScreen
 import com.example.feature.history.HistoryScreen
+import com.example.feature.inheritance.InheritanceCalculatorScreen
 import com.example.feature.land.LandCalculatorScreen
 import com.example.feature.mon.MonCalculatorScreen
 import com.example.feature.numberwords.NumberWordsScreen
 import com.example.feature.percentage.PercentageCalculatorScreen
+import com.example.feature.prayer.PrayerQiblaScreen
 import com.example.feature.ratio.RatioCalculatorScreen
 import com.example.feature.scientific.ScientificCalculatorScreen
 import com.example.feature.settings.SettingsScreen
 import com.example.feature.speed.SpeedCalculatorScreen
+import com.example.feature.tasbih.TasbihScreen
 import com.example.feature.time.TimeCalculatorScreen
 import com.example.feature.unit.UnitConverterScreen
+import com.example.feature.zakat.ZakatCalculatorScreen
 import com.example.ui.theme.LocalNeuColors
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -83,6 +88,11 @@ sealed interface CalivRoute {
     @Serializable data object NumberWords : CalivRoute
     @Serializable data object Gpa : CalivRoute
     @Serializable data object Bmi : CalivRoute
+    @Serializable data object Zakat : CalivRoute
+    @Serializable data object Inheritance : CalivRoute
+    @Serializable data object HijriCalendar : CalivRoute
+    @Serializable data object PrayerQibla : CalivRoute
+    @Serializable data object Tasbih : CalivRoute
     @Serializable data object History : CalivRoute
     @Serializable data object Settings : CalivRoute
 }
@@ -248,6 +258,21 @@ fun CalivRootApp() {
                     composable<CalivRoute.Bmi> {
                         BmiCalculatorScreen(openDrawer, showMessage)
                     }
+                    composable<CalivRoute.Zakat> {
+                        ZakatCalculatorScreen(openDrawer, showMessage)
+                    }
+                    composable<CalivRoute.Inheritance> {
+                        InheritanceCalculatorScreen(openDrawer, showMessage)
+                    }
+                    composable<CalivRoute.HijriCalendar> {
+                        HijriCalendarScreen(openDrawer, showMessage)
+                    }
+                    composable<CalivRoute.PrayerQibla> {
+                        PrayerQiblaScreen(openDrawer, showMessage)
+                    }
+                    composable<CalivRoute.Tasbih> {
+                        TasbihScreen(openDrawer, showMessage)
+                    }
                     composable<CalivRoute.History> {
                         HistoryScreen(
                             onOpenDrawer = openDrawer,
@@ -277,6 +302,11 @@ fun CalivRootApp() {
                                     CalculatorType.NUMBER_WORDS -> CalivRoute.NumberWords
                                     CalculatorType.GPA -> CalivRoute.Gpa
                                     CalculatorType.BMI -> CalivRoute.Bmi
+                                    CalculatorType.ZAKAT -> CalivRoute.Zakat
+                                    CalculatorType.INHERITANCE -> CalivRoute.Inheritance
+                                    CalculatorType.HIJRI_CALENDAR -> CalivRoute.HijriCalendar
+                                    CalculatorType.PRAYER_QIBLA -> CalivRoute.PrayerQibla
+                                    CalculatorType.TASBIH -> CalivRoute.Tasbih
                                 }
                                 navigateTo(target)
                             },

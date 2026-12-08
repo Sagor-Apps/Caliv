@@ -69,7 +69,7 @@ import com.example.ui.neumorphic.neuRaised
 import com.example.ui.theme.LocalNeuColors
 
 private enum class DrawerCategoryId {
-    CORE, FINANCE, DATE_TIME, MATH, UTILITIES, BANGLADESH
+    CORE, FINANCE, DATE_TIME, MATH, UTILITIES, BANGLADESH, ISLAMIC
 }
 
 private data class DrawerNavItemSpec(
@@ -591,6 +591,52 @@ private fun buildDrawerGroups(
                     selected = currentDest?.hasRoute<CalivRoute.NumberWords>() == true,
                     testTag = "drawer_number_words",
                     keywords = "number words taka cheque lakh crore bangla spell"
+                )
+            )
+        ),
+        DrawerCategoryGroup(
+            id = DrawerCategoryId.ISLAMIC,
+            title = navStrings.catIslamic,
+            items = listOf(
+                DrawerNavItemSpec(
+                    label = navStrings.zakatTitle,
+                    icon = CalivIcons.AccountBalanceWallet,
+                    route = CalivRoute.Zakat,
+                    selected = currentDest?.hasRoute<CalivRoute.Zakat>() == true,
+                    testTag = "drawer_zakat",
+                    keywords = "zakat nisab fitrah fidyah ushr sadaqah islamic যাকাত ফিতরা উশর"
+                ),
+                DrawerNavItemSpec(
+                    label = navStrings.inheritanceTitle,
+                    icon = CalivIcons.AccountTree,
+                    route = CalivRoute.Inheritance,
+                    selected = currentDest?.hasRoute<CalivRoute.Inheritance>() == true,
+                    testTag = "drawer_inheritance",
+                    keywords = "inheritance faraid mirath heir son daughter spouse islamic ফারায়েজ উত্তরাধিকার"
+                ),
+                DrawerNavItemSpec(
+                    label = navStrings.hijriCalendarTitle,
+                    icon = CalivIcons.CrescentStar,
+                    route = CalivRoute.HijriCalendar,
+                    selected = currentDest?.hasRoute<CalivRoute.HijriCalendar>() == true,
+                    testTag = "drawer_hijri",
+                    keywords = "hijri islamic calendar ramadan eid ashura moon হিজরি ক্যালেন্ডার রমজান"
+                ),
+                DrawerNavItemSpec(
+                    label = navStrings.prayerQiblaTitle,
+                    icon = CalivIcons.Explore,
+                    route = CalivRoute.PrayerQibla,
+                    selected = currentDest?.hasRoute<CalivRoute.PrayerQibla>() == true,
+                    testTag = "drawer_prayer",
+                    keywords = "prayer salah namaz fajr maghrib qibla direction makkah নামাজ কিবলা"
+                ),
+                DrawerNavItemSpec(
+                    label = navStrings.tasbihTitle,
+                    icon = CalivIcons.TouchApp,
+                    route = CalivRoute.Tasbih,
+                    selected = currentDest?.hasRoute<CalivRoute.Tasbih>() == true,
+                    testTag = "drawer_tasbih",
+                    keywords = "tasbih dhikr subhanallah alhamdulillah allahu akbar counter তসবিহ জিকির"
                 )
             )
         )
