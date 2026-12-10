@@ -184,4 +184,52 @@ class IslamicEnginesUnitTest {
         assertFalse(hanafi.asr == shafii!!.asr)
         assertNull(engine.calculate(date, 95.0, 90.0, 6.0, PrayerCalcMethod.KARACHI, AsrMadhhab.HANAFI))
     }
+
+    @Test
+    fun `prayer times stay valid across vernal equinox and zakat inheritance accept commas`() {
+        val prayerEngine = PrayerQiblaEngine()
+        for (day in 19..22) {
+            val res = prayerEngine.calculate(
+                LocalDate.of(2026, 3, day),
+                23.8103,
+                90.4125,
+                6.0,
+                PrayerCalcMethod.KARACHI,
+                AsrMadhhab.HANAFI
+            )
+            assertNotNull("Expected valid prayer times on March $day", res)
+            assertTrue("Dhuhr should contain PM or AM", res!!.dhuhr.contains("PM") || res.dhuhr.contains("AM"))
+            assertTrue("Fajr should contain AM", res.fajr.contains("AM"))
+        }
+
+        val zakatEngine = ZakatCalculatorEngine()
+        val zakatWithCommas = zakatEngine.calculateWealth(
+            rawCash = "2,00,000",
+            rawGold = "",
+            rawSilver = "",
+            rawBusiness = "",
+            rawInvestments = "",
+            rawDebts = "50,000",
+            nisabStandard = NisabStandard.SILVER,
+            nisabRateUnit = NisabRateUnit.PER_BHORI,
+            rawNisabRateOrCustom = "2,000",
+            precision = 2
+        )
+        assertNotNull(zakatWithCommas)
+        assertEquals("3,750", zakatWithCommas!!.zakatPayableFormatted)
+
+        val inheritEngine = InheritanceCalculatorEngine()
+        val inheritWithCommas = inheritEngine.calculate(
+            rawGrossEstate = "1,20,000",
+            rawDeductions = "0",
+            spouse = FaraidSpouse.HUSBAND,
+            wivesCount = 1,
+            hasFather = true,
+            hasMother = true,
+            sonsCount = 0,
+            daughtersCount = 0,
+            precision = 2
+        )
+        assertTrue(inheritWithCommas is FaraidEvaluation.Valid)
+    }
 }

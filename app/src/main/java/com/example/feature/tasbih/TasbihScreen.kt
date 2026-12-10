@@ -109,8 +109,8 @@ fun TasbihScreen(
                     icon = CalivIcons.BookmarkAdd,
                     contentDescription = strings.saveToHistory,
                     onClick = {
-                        viewModel.saveSessionToHistory()
-                        onShowMessage(strings.savedToHistory)
+                        val saved = viewModel.saveSessionToHistory()
+                        onShowMessage(if (saved) strings.savedToHistory else strings.nothingToSave)
                     }
                 )
             }

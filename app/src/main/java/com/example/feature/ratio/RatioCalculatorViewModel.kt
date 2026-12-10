@@ -119,28 +119,36 @@ class RatioCalculatorViewModel @Inject constructor(
         recompute(cleared, userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(CalculatorType.RATIO, payload.first, payload.second)
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(CalculatorType.RATIO, payload.first, payload.second)
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val (expr, res) = when (cur.mode) {
+        return when (cur.mode) {
             RatioMode.SIMPLIFY -> {
-                val valid = (cur.simplifyEval as? RatioEval.Valid)?.data ?: return
+                val valid = (cur.simplifyEval as? RatioEval.Valid)?.data ?: return null
                 cur.terms.filter { it.isNotBlank() }.joinToString(" : ") to valid.simplifiedDisplay
             }
             RatioMode.PROPORTION -> {
-                val valid = (cur.propEval as? RatioEval.Valid)?.data ?: return
+                val valid = (cur.propEval as? RatioEval.Valid)?.data ?: return null
                 val parts = listOf(cur.propA, cur.propB, cur.propC, cur.propD).map { it.ifBlank { "?" } }
                 "${parts[0]}:${parts[1]} = ${parts[2]}:${parts[3]}" to valid.solvedFormatted
             }
             RatioMode.SPLIT_TOTAL -> {
-                val valid = (cur.splitEval as? RatioEval.Valid)?.data ?: return
+                val valid = (cur.splitEval as? RatioEval.Valid)?.data ?: return null
                 "Split: ${cur.splitTotalInput} @ ${cur.terms.filter { it.isNotBlank() }.joinToString(":")}" to valid.amounts.joinToString(" | ")
             }
         }
-        historyRepository.recordCalculation(CalculatorType.RATIO, expr, res)
     }
 
     private fun sanitizeDecimal(raw: String): String {

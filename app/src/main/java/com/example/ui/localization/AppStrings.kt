@@ -132,6 +132,7 @@ data class AppStrings(
     val weeksShort: String,
     val saveToHistory: String,
     val savedToHistory: String,
+    val nothingToSave: String,
     // Mon
     val kgToMon: String,
     val monToKg: String,
@@ -597,6 +598,7 @@ val EnglishStrings = AppStrings(
     weeksShort = "w",
     saveToHistory = "Save Snapshot",
     savedToHistory = "Saved to history",
+    nothingToSave = "Nothing to save yet",
     kgToMon = "kg → Mon",
     monToKg = "Mon → kg",
     kilogramLabel = "Kilograms (kg)",
@@ -871,6 +873,7 @@ val BanglaStrings = AppStrings(
     weeksShort = "স",
     saveToHistory = "ইতিহাসে সংরক্ষণ",
     savedToHistory = "ইতিহাসে সংরক্ষিত",
+    nothingToSave = "সংরক্ষণ করার মতো হিসাব নেই",
     kgToMon = "কেজি → মণ",
     monToKg = "মণ → কেজি",
     kilogramLabel = "কিলোগ্রাম (কেজি)",

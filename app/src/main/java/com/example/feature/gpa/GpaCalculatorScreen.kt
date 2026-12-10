@@ -91,8 +91,8 @@ fun GpaCalculatorScreen(
                     icon = CalivIcons.BookmarkAdd,
                     contentDescription = strings.saveToHistory,
                     onClick = {
-                        viewModel.saveSnapshotToHistory()
-                        onShowMessage(strings.savedToHistory)
+                        val saved = viewModel.saveSnapshotToHistory()
+                        onShowMessage(if (saved) strings.savedToHistory else strings.nothingToSave)
                     }
                 )
             }

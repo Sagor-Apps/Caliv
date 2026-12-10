@@ -49,13 +49,13 @@ class CurrencyRepository @Inject constructor(
         }
     }
 
-    fun isOnline(): Boolean {
+    fun isOnline(): Boolean = runCatching {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return false
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
+            ?: return@runCatching false
+        val network = cm.activeNetwork ?: return@runCatching false
+        val caps = cm.getNetworkCapabilities(network) ?: return@runCatching false
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }.getOrDefault(false)
 
     suspend fun refreshRates(): RefreshRatesOutcome {
         if (!isOnline()) {
@@ -65,12 +65,17 @@ class CurrencyRepository @Inject constructor(
             val response = apiService.getLatestUsdRates()
             if (response.result.equals("success", ignoreCase = true) && response.rates.isNotEmpty()) {
                 val now = System.currentTimeMillis()
-                val entities = response.rates.map { (code, rate) ->
-                    CurrencyRateEntity(
-                        code = code.uppercase(),
-                        ratePerUsd = rate,
-                        lastUpdatedMs = now
-                    )
+                val entities = response.rates
+                    .filter { (code, rate) -> code.isNotBlank() && rate.isFinite() && rate > 0.0 }
+                    .map { (code, rate) ->
+                        CurrencyRateEntity(
+                            code = code.uppercase(),
+                            ratePerUsd = rate,
+                            lastUpdatedMs = now
+                        )
+                    }
+                if (entities.isEmpty()) {
+                    return RefreshRatesOutcome.Error("No valid rates returned")
                 }
                 currencyDao.upsertRates(entities)
                 RefreshRatesOutcome.Success(now)

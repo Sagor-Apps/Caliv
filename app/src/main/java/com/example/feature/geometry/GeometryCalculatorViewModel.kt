@@ -64,9 +64,9 @@ class GeometryCalculatorViewModel @Inject constructor(
         _state.value = _state.value.copy(inputA = "", inputB = "", inputC = "", result = null)
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
         val s = _state.value
-        val valid = s.result as? GeometryResult.Valid ?: return
+        val valid = s.result as? GeometryResult.Valid ?: return false
         val inputs = listOf(s.inputA, s.inputB, s.inputC).filter { it.isNotBlank() }.joinToString(", ")
         viewModelScope.launch {
             historyRepository.recordCalculation(
@@ -75,6 +75,7 @@ class GeometryCalculatorViewModel @Inject constructor(
                 result = valid.primary.valueFormatted
             )
         }
+        return true
     }
 
     private fun updateInputs(

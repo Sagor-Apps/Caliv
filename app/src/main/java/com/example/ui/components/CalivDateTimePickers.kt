@@ -27,6 +27,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -144,6 +146,11 @@ fun CalivDatePickerDialog(
                 .fillMaxWidth()
                 .testTag("caliv_date_picker_dialog")
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
             // Top Selected Date Summary + Input Mode Switch
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -494,6 +501,7 @@ fun CalivDatePickerDialog(
                     }
                 }
             }
+            }
         }
     }
 }
@@ -675,11 +683,16 @@ fun CalivTimePickerDialog(
             elevation = 8.dp,
             contentPadding = 18.dp,
             modifier = Modifier
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
                 .widthIn(max = 360.dp)
                 .fillMaxWidth()
                 .testTag("caliv_time_picker_dialog")
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
             Text(
                 text = strings.selectTimeHint,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -819,6 +832,7 @@ fun CalivTimePickerDialog(
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
+            }
             }
         }
     }

@@ -53,9 +53,7 @@ class AverageCalculatorEngine {
         if (tokens.isEmpty()) return null
 
         val numbers = tokens.mapNotNull { it.toBigDecimalOrNull() }
-        if (numbers.isEmpty() || numbers.size != tokens.size) {
-            if (numbers.isEmpty()) return null
-        }
+        if (numbers.isEmpty()) return null
 
         val sorted = numbers.sorted()
         val count = sorted.size

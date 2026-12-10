@@ -133,35 +133,44 @@ class DateCalculatorViewModel @Inject constructor(
         recompute(cleared, userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.DATE,
+                expression = payload.first,
+                result = payload.second
+            )
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.DATE,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        when (cur.activeTab) {
+        return when (cur.activeTab) {
             DateCalcTab.DIFFERENCE -> {
-                val s = cur.startDate ?: return
-                val e = cur.endDate ?: return
-                val res = cur.diffResult ?: return
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.DATE,
-                    expression = "$s ↔ $e",
-                    result = "${res.years}y ${res.months}m ${res.days}d (${res.totalDays}d)"
-                )
+                val s = cur.startDate ?: return null
+                val e = cur.endDate ?: return null
+                val res = cur.diffResult ?: return null
+                "$s ↔ $e" to "${res.years}y ${res.months}m ${res.days}d (${res.totalDays}d)"
             }
             DateCalcTab.ADD_SUB -> {
-                val res = cur.addSubResult ?: return
+                val res = cur.addSubResult ?: return null
                 val sign = if (cur.isAdd) "+" else "−"
                 val y = cur.yearsInput.ifEmpty { "0" }
                 val m = cur.monthsInput.ifEmpty { "0" }
                 val w = cur.weeksInput.ifEmpty { "0" }
                 val d = cur.daysInput.ifEmpty { "0" }
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.DATE,
-                    expression = "${cur.baseDate} $sign ${y}y ${m}m ${w}w ${d}d",
-                    result = res.resultDate.toString()
-                )
+                "${cur.baseDate} $sign ${y}y ${m}m ${w}w ${d}d" to res.resultDate.toString()
             }
         }
     }

@@ -90,7 +90,7 @@ class AgeCalculatorEngine {
                 nextBirthdayDays = nextPeriod.days,
                 nextBirthdayTotalDays = nextBirthdayTotalDays,
                 nextBirthdayDate = if (isBirthdayToday) asOfDate else nextBirthdayDate,
-                milestone10kDate = birthDate.plusDays(10_000L),
+                milestone10kDate = runCatching { birthDate.plusDays(10_000L) }.getOrDefault(LocalDate.MAX),
                 birthDayOfWeek = birthDate.dayOfWeek,
                 isBirthdayToday = isBirthdayToday
             )
@@ -137,7 +137,7 @@ class AgeCalculatorEngine {
 
     private fun computeNextBirthday(birthDate: LocalDate, asOfDate: LocalDate): LocalDate {
         val candidate = birthdayInYear(birthDate, asOfDate.year)
-        return if (!candidate.isAfter(asOfDate)) {
+        return if (!candidate.isAfter(asOfDate) && asOfDate.year < java.time.Year.MAX_VALUE) {
             birthdayInYear(birthDate, asOfDate.year + 1)
         } else {
             candidate

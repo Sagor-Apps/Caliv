@@ -97,8 +97,9 @@ class FinanceExtendedEngine {
             maturityVal = pVal * (1.0 + rDecimal / n).pow(n * tYears)
         }
 
-        if (maturityVal.isInfinite() || maturityVal.isNaN()) return null
+        if (!maturityVal.isFinite() || !pVal.isFinite()) return null
         val interestVal = (maturityVal - pVal).coerceAtLeast(0.0)
+        if (!interestVal.isFinite()) return null
         val ratio = if (maturityVal > 0.0) (pVal / maturityVal).toFloat().coerceIn(0f, 1f) else 1f
         val effectiveAnnual = if (interestType == InterestType.SIMPLE || rDecimal <= 0.0) {
             rate.toDouble()
@@ -106,6 +107,7 @@ class FinanceExtendedEngine {
             val n = frequency.periodsPerYear.toDouble()
             ((1.0 + rDecimal / n).pow(n) - 1.0) * 100.0
         }
+        if (!effectiveAnnual.isFinite()) return null
 
         val p = precision.coerceAtLeast(2)
         return InterestCalculationResult(
@@ -214,10 +216,11 @@ class FinanceExtendedEngine {
             val growth = (1.0 + r).pow(months.toDouble())
             pInit * growth + pmt * ((growth - 1.0) / r)
         }
-        if (fv.isInfinite() || fv.isNaN()) return null
+        if (!fv.isFinite()) return null
 
         val totalDep = pInit + pmt * months
         val interest = (fv - totalDep).coerceAtLeast(0.0)
+        if (!totalDep.isFinite() || !interest.isFinite()) return null
         val ratio = if (fv > 0.0) (totalDep / fv).toFloat().coerceIn(0f, 1f) else 1f
         val p = precision.coerceAtLeast(2)
 

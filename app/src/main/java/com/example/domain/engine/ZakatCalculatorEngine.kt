@@ -163,14 +163,14 @@ class ZakatCalculatorEngine {
     }
 
     private fun parseOrZero(raw: String): BigDecimal? {
-        val norm = DigitFormatter.fromBanglaDigits(raw).trim()
+        val norm = DigitFormatter.fromBanglaDigits(raw).trim().replace(",", "")
         if (norm.isEmpty()) return BigDecimal.ZERO
         val bd = norm.toBigDecimalOrNull() ?: return null
         return if (bd < BigDecimal.ZERO) null else bd
     }
 
     private fun parsePositiveOrNull(raw: String): BigDecimal? {
-        val norm = DigitFormatter.fromBanglaDigits(raw).trim()
+        val norm = DigitFormatter.fromBanglaDigits(raw).trim().replace(",", "")
         if (norm.isEmpty()) return null
         val bd = norm.toBigDecimalOrNull() ?: return null
         return if (bd <= BigDecimal.ZERO) null else bd

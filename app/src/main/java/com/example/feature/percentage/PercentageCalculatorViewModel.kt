@@ -122,15 +122,30 @@ class PercentageCalculatorViewModel @Inject constructor(
         recompute(_state.value.copy(inputA = "", inputB = ""), userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.PERCENTAGE,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.PERCENTAGE,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val valid = cur.evaluation as? PercentageEvaluation.Valid ?: return
+        val valid = cur.evaluation as? PercentageEvaluation.Valid ?: return null
         val expr = when (cur.mode) {
             PercentageMode.PERCENT_OF -> "${cur.inputA}% of ${cur.inputB}"
             PercentageMode.WHAT_PERCENT -> "${cur.inputA} / ${cur.inputB} (what %)"
@@ -139,11 +154,7 @@ class PercentageCalculatorViewModel @Inject constructor(
             PercentageMode.FIND_WHOLE -> "${cur.inputA} is ${cur.inputB}% (whole)"
         }
         val resText = "${valid.result.primaryFormatted}${valid.result.primarySuffix}"
-        historyRepository.recordCalculation(
-            calculatorType = CalculatorType.PERCENTAGE,
-            expression = expr,
-            result = resText
-        )
+        return expr to resText
     }
 
     private fun sanitizeDecimal(raw: String): String {

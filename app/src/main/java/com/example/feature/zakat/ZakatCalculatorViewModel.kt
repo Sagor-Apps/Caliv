@@ -113,37 +113,31 @@ class ZakatCalculatorViewModel @Inject constructor(
         )
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
         val cur = _state.value
-        viewModelScope.launch {
-            when (cur.activeTab) {
-                ZakatTab.WEALTH -> {
-                    val res = cur.wealthResult ?: return@launch
-                    historyRepository.recordCalculation(
-                        CalculatorType.ZAKAT,
-                        "Zakat Net: ${res.netWealthFormatted}",
-                        res.zakatPayableFormatted
-                    )
+        val payload: Pair<String, String> = when (cur.activeTab) {
+            ZakatTab.WEALTH -> {
+                val res = cur.wealthResult ?: return false
+                "Zakat Net: ${res.netWealthFormatted}" to res.zakatPayableFormatted
+            }
+            ZakatTab.FITRAH -> {
+                val res = cur.fitrahResult ?: return false
+                val label = if (cur.fitrahSubMode == FitrahSubMode.FITRAH) {
+                    "Fitrah (${cur.fitrahCount})"
+                } else {
+                    "Fidyah (${cur.fidyahDaysInput}d)"
                 }
-                ZakatTab.FITRAH -> {
-                    val res = cur.fitrahResult ?: return@launch
-                    val label = if (cur.fitrahSubMode == FitrahSubMode.FITRAH) {
-                        "Fitrah (${cur.fitrahCount})"
-                    } else {
-                        "Fidyah (${cur.fidyahDaysInput}d)"
-                    }
-                    historyRepository.recordCalculation(CalculatorType.ZAKAT, label, res.totalAmountFormatted)
-                }
-                ZakatTab.USHR -> {
-                    val res = cur.ushrResult ?: return@launch
-                    historyRepository.recordCalculation(
-                        CalculatorType.ZAKAT,
-                        "Ushr ${cur.ushrHarvestInput} × ${res.ratePercentFormatted}",
-                        res.dueValueFormatted ?: res.dueQuantityFormatted
-                    )
-                }
+                label to res.totalAmountFormatted
+            }
+            ZakatTab.USHR -> {
+                val res = cur.ushrResult ?: return false
+                "Ushr ${cur.ushrHarvestInput} × ${res.ratePercentFormatted}" to (res.dueValueFormatted ?: res.dueQuantityFormatted)
             }
         }
+        viewModelScope.launch {
+            historyRepository.recordCalculation(CalculatorType.ZAKAT, payload.first, payload.second)
+        }
+        return true
     }
 
     private fun recompute(base: ZakatUiState) {

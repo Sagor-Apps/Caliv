@@ -86,9 +86,10 @@ class BasicCalculatorEngine {
     fun inputOperator(state: BasicCalcState, op: BasicOperator, precision: Int): BasicCalcState {
         if (state.error != null) return state
         val mutable = if (state.isResultShown) {
-            // Continue chaining from evaluated result
-            val raw = state.resultDisplay.replace(",", "").replace("×10^", "E")
-            val parsed = raw.toBigDecimalOrNull() ?: BigDecimal.ZERO
+            // Continue chaining from evaluated result using full-precision token
+            val parsed = state.tokens.firstOrNull()?.toBigDecimalOrNull()
+                ?: DigitFormatter.fromBanglaDigits(state.resultDisplay).replace(",", "").replace("×10^", "E").toBigDecimalOrNull()
+                ?: BigDecimal.ZERO
             mutableListOf(parsed.stripTrailingZeros().toPlainString(), op.symbol)
         } else {
             val list = state.tokens.toMutableList()
@@ -117,8 +118,9 @@ class BasicCalculatorEngine {
     fun toggleSign(state: BasicCalcState, precision: Int): BasicCalcState {
         if (state.error != null) return state
         if (state.isResultShown) {
-            val raw = state.resultDisplay.replace(",", "").replace("×10^", "E")
-            val bd = raw.toBigDecimalOrNull() ?: return state
+            val bd = state.tokens.firstOrNull()?.toBigDecimalOrNull()
+                ?: DigitFormatter.fromBanglaDigits(state.resultDisplay).replace(",", "").replace("×10^", "E").toBigDecimalOrNull()
+                ?: return state
             val negated = bd.negate()
             val str = if (negated.compareTo(BigDecimal.ZERO) == 0) "0" else negated.stripTrailingZeros().toPlainString()
             return recomputeDisplay(
@@ -146,8 +148,9 @@ class BasicCalculatorEngine {
     fun applyPercent(state: BasicCalcState, precision: Int): BasicCalcState {
         if (state.error != null) return state
         val mutable = if (state.isResultShown) {
-            val raw = state.resultDisplay.replace(",", "").replace("×10^", "E")
-            val bd = raw.toBigDecimalOrNull() ?: return state
+            val bd = state.tokens.firstOrNull()?.toBigDecimalOrNull()
+                ?: DigitFormatter.fromBanglaDigits(state.resultDisplay).replace(",", "").replace("×10^", "E").toBigDecimalOrNull()
+                ?: return state
             val pct = bd.divide(BigDecimal(100), mathContext).stripTrailingZeros()
             return state.copy(
                 tokens = listOf(pct.toPlainString()),
@@ -257,7 +260,8 @@ class BasicCalculatorEngine {
     private fun currentNumericValue(state: BasicCalcState, precision: Int): BigDecimal? {
         if (state.error != null) return null
         if (state.isResultShown) {
-            return state.resultDisplay.replace(",", "").replace("×10^", "E").toBigDecimalOrNull()
+            return state.tokens.firstOrNull()?.toBigDecimalOrNull()
+                ?: DigitFormatter.fromBanglaDigits(state.resultDisplay).replace(",", "").replace("×10^", "E").toBigDecimalOrNull()
         }
         val evalTokens = if (state.tokens.isNotEmpty() && isOperatorToken(state.tokens.last())) {
             state.tokens.dropLast(1)
@@ -273,8 +277,10 @@ class BasicCalculatorEngine {
 
         // Repeated "=" support
         if (state.isResultShown && state.lastOperator != null && state.lastOperand != null) {
-            val currentVal = state.resultDisplay.replace(",", "").replace("×10^", "E")
-                .toBigDecimalOrNull() ?: return state to false
+            val currentVal = state.tokens.firstOrNull()?.toBigDecimalOrNull()
+                ?: DigitFormatter.fromBanglaDigits(state.resultDisplay).replace(",", "").replace("×10^", "E")
+                    .toBigDecimalOrNull()
+                ?: return state to false
             val exprTokens = listOf(
                 currentVal.stripTrailingZeros().toPlainString(),
                 state.lastOperator.symbol,
@@ -351,7 +357,7 @@ class BasicCalculatorEngine {
     }
 
     fun loadFromHistory(expression: String, result: String, precision: Int): BasicCalcState {
-        val clean = result.trim().replace(",", "").replace("×10^", "E")
+        val clean = DigitFormatter.fromBanglaDigits(result).trim().replace(",", "").replace("×10^", "E")
         val bd = clean.toBigDecimalOrNull()
         return if (bd != null) {
             BasicCalcState(
@@ -475,12 +481,12 @@ class BasicCalculatorEngine {
     }
 
     private fun formatExpression(tokens: List<String>): String =
-        tokens.joinToString(" ") { token ->
+        tokens.mapIndexed { idx, token ->
             if (isOperatorToken(token)) token
             else {
-                val isNeg = token.startsWith("-") && tokens.firstOrNull() != token
+                val isNeg = token.startsWith("-") && idx > 0
                 val formatted = formatTypingNumber(token)
                 if (isNeg) "($formatted)" else formatted
             }
-        }
+        }.joinToString(" ")
 }

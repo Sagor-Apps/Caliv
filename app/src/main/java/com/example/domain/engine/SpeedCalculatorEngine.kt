@@ -4,6 +4,7 @@ import com.example.domain.util.DigitFormatter
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
+import java.util.Locale
 
 enum class SpeedSolveTarget {
     SPEED,
@@ -95,11 +96,15 @@ class SpeedCalculatorEngine {
         val km = distanceMeters.divide(DistanceUnitOption.KM.toMetersFactor, mc)
         val miles = distanceMeters.divide(DistanceUnitOption.MI.toMetersFactor, mc)
 
-        val roundedSecs = totalSeconds.setScale(0, RoundingMode.HALF_UP).toLong().coerceAtLeast(0L)
+        val maxDisplaySecs = BigDecimal.valueOf(999_999_999L * 3600L)
+        val roundedSecs = totalSeconds
+            .setScale(0, RoundingMode.HALF_UP)
+            .coerceIn(BigDecimal.ZERO, maxDisplaySecs)
+            .toLong()
         val h = roundedSecs / 3600L
         val m = (roundedSecs % 3600L) / 60L
         val s = roundedSecs % 60L
-        val hms = String.format("%02d:%02d:%02d", h, m, s)
+        val hms = String.format(Locale.US, "%02d:%02d:%02d", h, m, s)
         val totalMin = totalSeconds.divide(secPerMin, mc)
         val totalHr = totalSeconds.divide(secPerHour, mc)
 

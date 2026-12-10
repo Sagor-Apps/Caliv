@@ -141,19 +141,21 @@ class GoldCalculatorEngine {
             return GoldTraditionalWeight(0L, 0, 0, BigDecimal.ZERO)
         }
         val totalPoints = totalBhori.multiply(pointPerBhori, mc).setScale(2, RoundingMode.HALF_UP)
-        val wholePoints = totalPoints.toLong()
-        val bhori = wholePoints / 960L
-        val remAfterBhori = (wholePoints % 960L).toInt()
+        val wholePointsBd = totalPoints.setScale(0, RoundingMode.DOWN)
+        val bhoriBd = wholePointsBd.divideToIntegralValue(pointPerBhori)
+        val remAfterBhori = wholePointsBd.remainder(pointPerBhori).toInt()
         val ana = remAfterBhori / 60
         val remAfterAna = remAfterBhori % 60
         val roti = remAfterAna / 10
-        val fracPoint = totalPoints.subtract(BigDecimal((bhori * 960L + ana * 60 + roti * 10)))
+        val fracBase = bhoriBd.multiply(pointPerBhori).add(BigDecimal(ana * 60 + roti * 10))
+        val fracPoint = totalPoints.subtract(fracBase)
             .setScale(2, RoundingMode.HALF_UP)
             .stripTrailingZeros()
             .let { if (it < BigDecimal.ZERO) BigDecimal.ZERO else it }
 
+        val clampedBhori = bhoriBd.min(BigDecimal.valueOf(Long.MAX_VALUE)).toLong()
         return GoldTraditionalWeight(
-            bhori = bhori,
+            bhori = clampedBhori,
             ana = ana,
             roti = roti,
             point = fracPoint

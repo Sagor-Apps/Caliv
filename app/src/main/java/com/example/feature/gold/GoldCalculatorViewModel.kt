@@ -114,8 +114,12 @@ class GoldCalculatorViewModel @Inject constructor(
         )
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(CalculatorType.GOLD, payload.first, payload.second)
+        }
+        return true
     }
 
     private fun hasWeight(s: GoldUiState): Boolean = when (s.inputMode) {
@@ -124,15 +128,20 @@ class GoldCalculatorViewModel @Inject constructor(
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(CalculatorType.GOLD, payload.first, payload.second)
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val res = cur.result ?: return
+        val res = cur.result ?: return null
         val expr = if (cur.inputMode == GoldInputMode.GRAMS) {
             "${cur.gramsInput}g (${cur.purity.label})"
         } else {
             "${cur.bhoriInput.ifEmpty { "0" }}B ${cur.anaInput.ifEmpty { "0" }}A ${cur.rotiInput.ifEmpty { "0" }}R (${cur.purity.label})"
         }
         val out = res.totalEstimatedValueFormatted ?: "${res.totalGramsFormatted} g"
-        historyRepository.recordCalculation(CalculatorType.GOLD, expr, out)
+        return expr to out
     }
 
     private fun sanitizeDecimal(raw: String, maxLen: Int): String {

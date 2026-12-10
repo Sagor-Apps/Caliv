@@ -127,34 +127,41 @@ class AgeCalculatorViewModel @Inject constructor(
         recompute(cleared, userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.AGE,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.AGE,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val current = _state.value
-        when (current.activeTab) {
+        return when (current.activeTab) {
             AgeTab.MY_AGE -> {
-                val birth = current.birthDate ?: return
-                val valid = current.evaluation as? AgeEvaluation.Valid ?: return
+                val birth = current.birthDate ?: return null
+                val valid = current.evaluation as? AgeEvaluation.Valid ?: return null
                 val r = valid.result
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.AGE,
-                    expression = "$birth → ${current.asOfDate}",
-                    result = "${r.years}y ${r.months}m ${r.days}d"
-                )
+                "$birth → ${current.asOfDate}" to "${r.years}y ${r.months}m ${r.days}d"
             }
             AgeTab.DIFFERENCE -> {
-                val d1 = current.person1BirthDate ?: return
-                val d2 = current.person2BirthDate ?: return
-                val diff = current.differenceResult ?: return
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.AGE,
-                    expression = "AgeDiff: $d1 ↔ $d2",
-                    result = "${diff.years}y ${diff.months}m ${diff.days}d"
-                )
+                val d1 = current.person1BirthDate ?: return null
+                val d2 = current.person2BirthDate ?: return null
+                val diff = current.differenceResult ?: return null
+                "AgeDiff: $d1 ↔ $d2" to "${diff.years}y ${diff.months}m ${diff.days}d"
             }
         }
     }

@@ -440,70 +440,80 @@ class FinanceCalculatorViewModel @Inject constructor(
         recompute(cur.copy(salaryOtMultiplier = sanitizeDecimal(raw, maxLen = 4)), userEdited = cur.salaryAmountInput.isNotBlank())
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.FINANCE,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.FINANCE,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val (expr, res) = when (cur.activeTab) {
+        return when (cur.activeTab) {
             FinanceTab.DISCOUNT -> {
-                val dr = cur.discountResult ?: return
+                val dr = cur.discountResult ?: return null
                 val p = cur.priceInput
                 val d = cur.discountPctInput.ifEmpty { "0" }
                 val t = cur.taxPctInput.ifEmpty { "0" }
                 "Disc: $p - ${d}% + ${t}% VAT" to dr.finalPrice
             }
             FinanceTab.TIP_SPLIT -> {
-                val tr = cur.tipResult ?: return
+                val tr = cur.tipResult ?: return null
                 val b = cur.billInput
                 val t = cur.tipPctInput.ifEmpty { "0" }
                 "Tip: $b + ${t}% ÷ ${cur.peopleCount}" to "${tr.perPerson} / person"
             }
             FinanceTab.LOAN_EMI -> {
-                val er = cur.emiResult ?: return
+                val er = cur.emiResult ?: return null
                 val p = cur.loanPrincipalInput
                 val r = cur.interestRateInput.ifEmpty { "0" }
                 "EMI: $p @ ${r}% × ${cur.tenureMonths}m" to "${er.monthlyEmi} / mo"
             }
             FinanceTab.COMPOUND -> {
-                val cr = cur.interestResult ?: return
+                val cr = cur.interestResult ?: return null
                 val p = cur.compoundPrincipalInput
                 val r = cur.compoundRateInput.ifEmpty { "0" }
                 val prefix = if (cur.interestType == InterestType.SIMPLE) "Simp:" else "Comp:"
                 "$prefix $p @ ${r}% × ${cur.compoundYears}y ${cur.compoundExtraMonths}m" to cr.maturityAmount
             }
             FinanceTab.VAT_TAX -> {
-                val vr = cur.vatResult ?: return
+                val vr = cur.vatResult ?: return null
                 val modeStr = if (cur.vatInclusive) "Incl" else "Excl"
                 val r = cur.vatRateInput.ifEmpty { "0" }
                 "VAT: ${cur.vatAmountInput} @ ${r}% ($modeStr)" to vr.primaryAmount
             }
             FinanceTab.PROFIT_LOSS -> {
-                val pl = cur.profitLossResult ?: return
+                val pl = cur.profitLossResult ?: return null
                 val tag = if (pl.isProfit) "+" else if (pl.isBreakEven) "" else "-"
                 "PL: ${cur.costPriceInput} → ${cur.sellingPriceInput}" to "$tag${pl.profitOrLossAmount} (${pl.profitOrLossPct}%)"
             }
             FinanceTab.SAVINGS -> {
-                val sr = cur.savingsResult ?: return
+                val sr = cur.savingsResult ?: return null
                 val init = cur.savingsInitialInput.ifEmpty { "0" }
                 val mon = cur.savingsMonthlyInput.ifEmpty { "0" }
                 val r = cur.savingsRateInput.ifEmpty { "0" }
                 "Sav: $init + $mon/mo @ ${r}% × ${cur.savingsYears}y" to sr.futureValue
             }
             FinanceTab.SALARY -> {
-                val sr = cur.salaryResult ?: return
+                val sr = cur.salaryResult ?: return null
                 val ot = cur.salaryOtHours.ifEmpty { "0" }
                 "Sal: ${cur.salaryAmountInput} (${cur.salaryBasis.name}) + ${ot}h OT" to sr.totalWithOvertime
             }
         }
-        historyRepository.recordCalculation(
-            calculatorType = CalculatorType.FINANCE,
-            expression = expr,
-            result = res
-        )
     }
 
     private fun sanitizeDecimal(raw: String, maxLen: Int = 14): String {

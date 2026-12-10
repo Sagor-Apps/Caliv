@@ -87,7 +87,9 @@ class PrayerQiblaEngine {
         method: PrayerCalcMethod,
         madhhab: AsrMadhhab
     ): PrayerTimesResult? {
-        if (latitude !in -89.9..89.9 || longitude !in -180.0..180.0 || utcOffsetHours !in -14.0..14.0) {
+        if (!latitude.isFinite() || !longitude.isFinite() || !utcOffsetHours.isFinite() ||
+            latitude !in -89.9..89.9 || longitude !in -180.0..180.0 || utcOffsetHours !in -14.0..14.0
+        ) {
             return null
         }
 
@@ -170,7 +172,9 @@ class PrayerQiblaEngine {
         val e = 23.439 - 0.00000036 * d
         val ra = radToDeg(atan2(cos(degToRad(e)) * sin(degToRad(l)), cos(degToRad(l)))) / 15.0
         val dec = radToDeg(asin(sin(degToRad(e)) * sin(degToRad(l))))
-        val eqt = q / 15.0 - fixHour(ra)
+        var eqt = q / 15.0 - fixHour(ra)
+        while (eqt > 12.0) eqt -= 24.0
+        while (eqt < -12.0) eqt += 24.0
         return dec to eqt
     }
 

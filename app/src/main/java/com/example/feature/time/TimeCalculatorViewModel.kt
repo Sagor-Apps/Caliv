@@ -238,17 +238,24 @@ class TimeCalculatorViewModel @Inject constructor(
         )
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(CalculatorType.TIME, payload.first, payload.second)
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(CalculatorType.TIME, payload.first, payload.second)
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val (expr, res) = when (cur.activeTab) {
+        return when (cur.activeTab) {
             TimeCalcTab.ADD_SUB -> {
-                val b = cur.hmsResult ?: return
+                val b = cur.hmsResult ?: return null
                 val op = if (cur.isAddMode) "+" else "−"
                 val e = "${cur.h1.ifEmpty { "0" }}h ${cur.m1.ifEmpty { "0" }}m ${cur.s1.ifEmpty { "0" }}s $op ${cur.h2.ifEmpty { "0" }}h ${cur.m2.ifEmpty { "0" }}m ${cur.s2.ifEmpty { "0" }}s"
                 val sign = if (b.isNegative) "-" else ""
@@ -256,22 +263,21 @@ class TimeCalculatorViewModel @Inject constructor(
                 e to r
             }
             TimeCalcTab.DIFFERENCE -> {
-                val start = cur.startDateTime ?: return
-                val end = cur.endDateTime ?: return
-                val b = cur.diffResult ?: return
+                val start = cur.startDateTime ?: return null
+                val end = cur.endDateTime ?: return null
+                val b = cur.diffResult ?: return null
                 val e = "${start.toLocalDate()} ${start.toLocalTime()} → ${end.toLocalDate()} ${end.toLocalTime()}"
                 val sign = if (b.isNegative) "-" else ""
                 val r = "${sign}${b.days}d ${b.hours}h ${b.minutes}m ${b.seconds}s (${b.totalSeconds}s)"
                 e to r
             }
             TimeCalcTab.CONVERT -> {
-                if (cur.convertInput.isBlank() || cur.convertedOutput.isBlank()) return
+                if (cur.convertInput.isBlank() || cur.convertedOutput.isBlank()) return null
                 val e = "${cur.convertInput} ${cur.fromUnit.name} → ${cur.toUnit.name}"
                 val r = "${cur.convertedOutput} ${cur.toUnit.name}"
                 e to r
             }
         }
-        historyRepository.recordCalculation(CalculatorType.TIME, expr, res)
     }
 
     private fun recomputeAll() {

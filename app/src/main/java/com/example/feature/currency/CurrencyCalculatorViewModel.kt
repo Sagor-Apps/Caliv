@@ -232,22 +232,33 @@ class CurrencyCalculatorViewModel @Inject constructor(
         }
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.CURRENCY,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
-        val cur = _state.value
-        val res = cur.conversion ?: return
-        val amtVal = cur.amountInput.toDoubleOrNull() ?: return
-        if (amtVal <= 0.0) return
+        val payload = buildHistoryPayload() ?: return
         historyRepository.recordCalculation(
             calculatorType = CalculatorType.CURRENCY,
-            expression = "${cur.amountInput} ${cur.fromCode} → ${cur.toCode}",
-            result = "${res.formattedConverted} ${cur.toCode}"
+            expression = payload.first,
+            result = payload.second
         )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
+        val cur = _state.value
+        val res = cur.conversion ?: return null
+        val amtVal = cur.amountInput.toDoubleOrNull() ?: return null
+        if (amtVal <= 0.0) return null
+        return "${cur.amountInput} ${cur.fromCode} → ${cur.toCode}" to "${res.formattedConverted} ${cur.toCode}"
     }
 
     private fun updateInput(input: String) {

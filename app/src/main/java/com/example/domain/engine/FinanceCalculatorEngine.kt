@@ -101,33 +101,53 @@ class FinanceCalculatorEngine {
         val annualRate = parseNonNegative(rawAnnualRatePct).toDouble()
         val n = monthsCount.coerceAtLeast(1)
 
-        val monthlyEmiVal: Double
-        val totalPayVal: Double
-        if (principal <= 0.0) {
-            monthlyEmiVal = 0.0
-            totalPayVal = 0.0
-        } else if (annualRate <= 0.0) {
-            monthlyEmiVal = principal / n.toDouble()
-            totalPayVal = principal
+        val monthlyEmiBd: BigDecimal
+        val totalPayBd: BigDecimal
+        if (principal <= 0.0 || !principal.isFinite()) {
+            monthlyEmiBd = BigDecimal.ZERO
+            totalPayBd = BigDecimal.ZERO
+        } else if (annualRate <= 0.0 || !annualRate.isFinite()) {
+            monthlyEmiBd = parseNonNegative(rawPrincipal).divide(BigDecimal(n), mc)
+            totalPayBd = parseNonNegative(rawPrincipal)
         } else {
             val r = annualRate / 12.0 / 100.0
             val factor = (1.0 + r).pow(n.toDouble())
-            monthlyEmiVal = if (factor.isInfinite() || factor - 1.0 == 0.0) {
+            val monthlyEmiVal = if (!factor.isFinite() || factor - 1.0 == 0.0) {
                 principal * r
             } else {
                 (principal * r * factor) / (factor - 1.0)
             }
-            totalPayVal = monthlyEmiVal * n
+            if (monthlyEmiVal.isFinite()) {
+                monthlyEmiBd = BigDecimal.valueOf(monthlyEmiVal)
+                val totalPayVal = monthlyEmiVal * n
+                totalPayBd = if (totalPayVal.isFinite()) {
+                    BigDecimal.valueOf(totalPayVal)
+                } else {
+                    monthlyEmiBd.multiply(BigDecimal(n), mc)
+                }
+            } else {
+                val principalBd = parseNonNegative(rawPrincipal)
+                val monthlyRateBd = parseNonNegative(rawAnnualRatePct)
+                    .divide(hundred, mc)
+                    .divide(BigDecimal("12"), mc)
+                monthlyEmiBd = principalBd.multiply(monthlyRateBd, mc)
+                totalPayBd = monthlyEmiBd.multiply(BigDecimal(n), mc)
+            }
         }
 
-        val totalInterestVal = (totalPayVal - principal).coerceAtLeast(0.0)
-        val ratio = if (totalPayVal > 0.0) (principal / totalPayVal).toFloat().coerceIn(0f, 1f) else 1f
+        val principalBd = parseNonNegative(rawPrincipal)
+        val totalInterestBd = totalPayBd.subtract(principalBd, mc).coerceAtLeast(BigDecimal.ZERO)
+        val ratio = if (totalPayBd > BigDecimal.ZERO) {
+            principalBd.divide(totalPayBd, mc).toFloat().coerceIn(0f, 1f)
+        } else {
+            1f
+        }
         val p = precision.coerceAtLeast(2)
 
         return LoanEmiResult(
-            monthlyEmi = DigitFormatter.formatBigDecimal(BigDecimal.valueOf(monthlyEmiVal), precision = p),
-            totalInterest = DigitFormatter.formatBigDecimal(BigDecimal.valueOf(totalInterestVal), precision = p),
-            totalPayment = DigitFormatter.formatBigDecimal(BigDecimal.valueOf(totalPayVal), precision = p),
+            monthlyEmi = DigitFormatter.formatBigDecimal(monthlyEmiBd, precision = p),
+            totalInterest = DigitFormatter.formatBigDecimal(totalInterestBd, precision = p),
+            totalPayment = DigitFormatter.formatBigDecimal(totalPayBd, precision = p),
             principalRatio = ratio
         )
     }

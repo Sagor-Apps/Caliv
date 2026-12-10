@@ -114,20 +114,33 @@ class FractionCalculatorViewModel @Inject constructor(
         recompute(FractionUiState(op = _state.value.op), userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.FRACTION,
+                expression = payload.first,
+                result = payload.second
+            )
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
-        val cur = _state.value
-        val valid = cur.evaluation as? FractionEvaluation.Valid ?: return
-        val leftStr = formatTerm(cur.leftWhole, cur.leftNum, cur.leftDen)
-        val rightStr = formatTerm(cur.rightWhole, cur.rightNum, cur.rightDen)
+        val payload = buildHistoryPayload() ?: return
         historyRepository.recordCalculation(
             calculatorType = CalculatorType.FRACTION,
-            expression = "$leftStr ${cur.op.symbol} $rightStr",
-            result = valid.result.mixedFormatted ?: valid.result.improperFormatted
+            expression = payload.first,
+            result = payload.second
         )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
+        val cur = _state.value
+        val valid = cur.evaluation as? FractionEvaluation.Valid ?: return null
+        val leftStr = formatTerm(cur.leftWhole, cur.leftNum, cur.leftDen)
+        val rightStr = formatTerm(cur.rightWhole, cur.rightNum, cur.rightDen)
+        return "$leftStr ${cur.op.symbol} $rightStr" to (valid.result.mixedFormatted ?: valid.result.improperFormatted)
     }
 
     private fun formatTerm(w: String, n: String, d: String): String {

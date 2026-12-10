@@ -293,7 +293,7 @@ class BinaryCalculatorViewModel @Inject constructor(
         }
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
         val cur = _state.value
         val raw = engine.toRawStringForBase(cur.currentValue, cur.activeBase, cur.wordSize, cur.isSigned)
         viewModelScope.launch {
@@ -303,6 +303,7 @@ class BinaryCalculatorViewModel @Inject constructor(
                 result = "$raw (DEC ${cur.representations.dec})"
             )
         }
+        return true
     }
 
     fun clearAll() {

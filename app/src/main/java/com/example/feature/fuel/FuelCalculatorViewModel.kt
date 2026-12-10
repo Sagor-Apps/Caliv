@@ -106,29 +106,38 @@ class FuelCalculatorViewModel @Inject constructor(
         )
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.FUEL,
+                expression = payload.first,
+                result = payload.second
+            )
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.FUEL,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        when (cur.mode) {
+        return when (cur.mode) {
             FuelCalcMode.TRIP_COST -> {
-                val res = cur.tripCostResult ?: return
+                val res = cur.tripCostResult ?: return null
                 val pricePart = if (cur.priceInput.isNotBlank()) " @ ${cur.priceInput}" else ""
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.FUEL,
-                    expression = "${cur.distanceInput} (${cur.efficiencyInput})$pricePart",
-                    result = res.totalCostFormatted ?: "${res.fuelNeededLitersFormatted} L"
-                )
+                "${cur.distanceInput} (${cur.efficiencyInput})$pricePart" to (res.totalCostFormatted ?: "${res.fuelNeededLitersFormatted} L")
             }
             FuelCalcMode.MILEAGE -> {
-                val res = cur.mileageResult ?: return
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.FUEL,
-                    expression = "${cur.distanceInput} / ${cur.fuelUsedInput}",
-                    result = "${res.kmPerLiterFormatted} km/L"
-                )
+                val res = cur.mileageResult ?: return null
+                "${cur.distanceInput} / ${cur.fuelUsedInput}" to "${res.kmPerLiterFormatted} km/L"
             }
         }
     }

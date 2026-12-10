@@ -60,15 +60,19 @@ class DateCalculatorEngine {
         days: Int,
         isAdd: Boolean
     ): DateAddSubResult {
-        val y = years.coerceAtLeast(0).toLong()
-        val m = months.coerceAtLeast(0).toLong()
-        val w = weeks.coerceAtLeast(0).toLong()
-        val d = days.coerceAtLeast(0).toLong()
+        val y = years.coerceIn(0, 10_000).toLong()
+        val m = months.coerceIn(0, 120_000).toLong()
+        val w = weeks.coerceIn(0, 500_000).toLong()
+        val d = days.coerceIn(0, 3_650_000).toLong()
 
-        val result = if (isAdd) {
-            baseDate.plusYears(y).plusMonths(m).plusWeeks(w).plusDays(d)
-        } else {
-            baseDate.minusYears(y).minusMonths(m).minusWeeks(w).minusDays(d)
+        val result = runCatching {
+            if (isAdd) {
+                baseDate.plusYears(y).plusMonths(m).plusWeeks(w).plusDays(d)
+            } else {
+                baseDate.minusYears(y).minusMonths(m).minusWeeks(w).minusDays(d)
+            }
+        }.getOrElse {
+            if (isAdd) LocalDate.MAX else LocalDate.MIN
         }
         val delta = ChronoUnit.DAYS.between(baseDate, result)
         return DateAddSubResult(

@@ -178,26 +178,37 @@ class BmiCalculatorViewModel @Inject constructor(
         recompute(_state.value.copy(sex = sex), userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.BMI,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.BMI,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val res = cur.result ?: return
+        val res = cur.result ?: return null
         val wStr = "${cur.weightText.ifEmpty { "0" }} ${if (cur.weightUnit == BmiWeightUnit.KG) "kg" else "lb"}"
         val hStr = if (cur.heightUnit == BmiHeightUnit.CM) {
             "${cur.heightCmText.ifEmpty { "0" }} cm"
         } else {
             "${cur.feetText.ifEmpty { "0" }} ft ${cur.inchesText.ifEmpty { "0" }} in"
         }
-        historyRepository.recordCalculation(
-            calculatorType = CalculatorType.BMI,
-            expression = "$wStr / $hStr",
-            result = "BMI ${res.bmiFormatted} (${res.category.name.lowercase().replaceFirstChar { it.uppercase() }})"
-        )
+        return "$wStr / $hStr" to "BMI ${res.bmiFormatted} (${res.category.name.lowercase().replaceFirstChar { it.uppercase() }})"
     }
 
     private fun sanitizeDecimal(raw: String, maxLen: Int): String {

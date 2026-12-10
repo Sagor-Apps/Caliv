@@ -182,6 +182,44 @@ class CalculatorEnginesUnitTest {
         assertTrue(sqrtNeg is ScientificEvalResult.Error)
     }
 
+    @Test
+    fun `basic chaining preserves full precision and handles negative parens and bangla history`() {
+        val engine = BasicCalculatorEngine()
+        // 1 ÷ 3 = then × 3 = should round cleanly to 1 using full-precision token
+        var s = BasicCalcState()
+        s = engine.inputDigit(s, '1', 6)
+        s = engine.inputOperator(s, BasicOperator.DIVIDE, 6)
+        s = engine.inputDigit(s, '3', 6)
+        val (third, _) = engine.evaluateEquals(s, 6)
+        assertEquals("0.333333", third.resultDisplay)
+
+        val chained = engine.inputOperator(third, BasicOperator.MULTIPLY, 6)
+        val chained3 = engine.inputDigit(chained, '3', 6)
+        val (one, _) = engine.evaluateEquals(chained3, 6)
+        assertEquals("1", one.resultDisplay)
+
+        // -5 + (-5): index 0 shouldn't get parens, duplicate value at index 2 should
+        var neg = BasicCalcState()
+        neg = engine.inputDigit(neg, '5', 6)
+        neg = engine.toggleSign(neg, 6)
+        neg = engine.inputOperator(neg, BasicOperator.ADD, 6)
+        neg = engine.inputDigit(neg, '5', 6)
+        neg = engine.toggleSign(neg, 6)
+        assertEquals("-5 + (-5)", neg.expressionDisplay)
+
+        // Load Bangla formatted result from history cleanly
+        val loaded = engine.loadFromHistory("১২ + ৩", "১৫.৫", 4)
+        assertEquals("15.5", loaded.resultDisplay)
+        assertTrue(loaded.isResultShown)
+    }
+
+    @Test
+    fun `scientific engine evaluates bangla digits cleanly`() {
+        val engine = ScientificExpressionEngine()
+        val res = engine.evaluate("১২+৩*২", AngleUnit.DEG) as ScientificEvalResult.Success
+        assertEquals(18.0, res.value, 1e-9)
+    }
+
     // --- Age Calculator ---
 
     @Test

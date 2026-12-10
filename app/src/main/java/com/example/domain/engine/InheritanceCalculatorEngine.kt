@@ -103,12 +103,12 @@ class InheritanceCalculatorEngine {
         daughtersCount: Int,
         precision: Int = 2
     ): FaraidEvaluation {
-        val grossStr = DigitFormatter.fromBanglaDigits(rawGrossEstate).trim()
+        val grossStr = DigitFormatter.fromBanglaDigits(rawGrossEstate).trim().replace(",", "")
         if (grossStr.isEmpty()) return FaraidEvaluation.Empty
         val gross = grossStr.toBigDecimalOrNull() ?: return FaraidEvaluation.Empty
         if (gross <= BigDecimal.ZERO) return FaraidEvaluation.Empty
 
-        val dedStr = DigitFormatter.fromBanglaDigits(rawDeductions).trim()
+        val dedStr = DigitFormatter.fromBanglaDigits(rawDeductions).trim().replace(",", "")
         val ded = if (dedStr.isEmpty()) BigDecimal.ZERO else (dedStr.toBigDecimalOrNull() ?: return FaraidEvaluation.Empty)
         if (ded < BigDecimal.ZERO || ded >= gross) return FaraidEvaluation.DeductionsExceedEstate
 

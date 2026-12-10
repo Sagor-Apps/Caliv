@@ -108,20 +108,29 @@ class SpeedCalculatorViewModel @Inject constructor(
         )
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(CalculatorType.SPEED, payload.first, payload.second)
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(CalculatorType.SPEED, payload.first, payload.second)
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val res = cur.result ?: return
+        val res = cur.result ?: return null
         val expr = when (cur.target) {
             SpeedSolveTarget.SPEED -> "Dist ${cur.distanceInput} ${cur.distanceUnit.symbol} in ${res.hmsFormatted}"
             SpeedSolveTarget.DISTANCE -> "${cur.speedInput} ${cur.speedUnit.symbol} × ${res.hmsFormatted}"
             SpeedSolveTarget.TIME -> "${cur.distanceInput} ${cur.distanceUnit.symbol} @ ${cur.speedInput} ${cur.speedUnit.symbol}"
         }
         val out = if (res.primaryUnitLabel.isNotBlank()) "${res.primaryFormatted} ${res.primaryUnitLabel}" else res.primaryFormatted
-        historyRepository.recordCalculation(CalculatorType.SPEED, expr, out)
+        return expr to out
     }
 
     private fun sanitizeDecimal(raw: String): String {

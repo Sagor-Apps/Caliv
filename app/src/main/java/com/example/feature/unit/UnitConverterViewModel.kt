@@ -186,23 +186,34 @@ class UnitConverterViewModel @Inject constructor(
         recompute(_state.value.copy(inputText = ""), userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.UNIT,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
-        val cur = _state.value
-        val cleanInput = cur.inputText
-        if (cleanInput.isBlank() || cleanInput == "-" || cleanInput == "." || cur.convertedOutput.isBlank()) return
-        val expr = "$cleanInput ${cur.fromUnit.symbol} → ${cur.toUnit.symbol}"
-        val res = "${cur.convertedOutput} ${cur.toUnit.symbol}"
+        val payload = buildHistoryPayload() ?: return
         historyRepository.recordCalculation(
             calculatorType = CalculatorType.UNIT,
-            expression = expr,
-            result = res
+            expression = payload.first,
+            result = payload.second
         )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
+        val cur = _state.value
+        val cleanInput = cur.inputText
+        if (cleanInput.isBlank() || cleanInput == "-" || cleanInput == "." || cur.convertedOutput.isBlank()) return null
+        val expr = "$cleanInput ${cur.fromUnit.symbol} → ${cur.toUnit.symbol}"
+        val res = "${cur.convertedOutput} ${cur.toUnit.symbol}"
+        return expr to res
     }
 
     private fun recompute(base: UnitUiState, userEdited: Boolean = false) {

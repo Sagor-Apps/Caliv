@@ -372,4 +372,62 @@ class ExpandedEnginesUnitTest {
         assertEquals("One Million", intlPlain.englishWords)
         assertEquals("এক মিলিয়ন", intlPlain.banglaWords)
     }
+
+    @Test
+    fun `extreme inputs across finance gold speed and date engines never crash or overflow`() {
+        val finExt = FinanceExtendedEngine()
+        // Overflowing compound interest returns null cleanly rather than throwing NumberFormatException
+        val extremeInterest = finExt.calculateInterest(
+            rawPrincipal = "100000",
+            rawAnnualRatePct = "99999",
+            years = 100,
+            extraMonths = 0,
+            interestType = InterestType.COMPOUND,
+            frequency = CompoundFrequency.MONTHLY,
+            precision = 2
+        )
+        assertTrue(extremeInterest == null || extremeInterest.maturityAmount.isNotEmpty())
+
+        val extremeSavings = finExt.calculateSavings(
+            rawInitialDeposit = "1000",
+            rawMonthlyContribution = "500",
+            rawAnnualRatePct = "99999",
+            years = 50,
+            extraMonths = 0,
+            precision = 2
+        )
+        assertTrue(extremeSavings == null || extremeSavings.futureValue.isNotEmpty())
+
+        val goldEngine = GoldCalculatorEngine()
+        val hugeGold = goldEngine.calculate(
+            inputMode = GoldInputMode.TRADITIONAL,
+            rawBhori = "99999999999999",
+            rawAna = "0",
+            rawRoti = "0",
+            rawPoint = "0",
+            rawGrams = "",
+            purity = GoldPurity.K22,
+            rawPricePerUnit = "100000",
+            priceUnit = GoldPriceUnit.PER_BHORI
+        )
+        assertNotNull(hugeGold)
+        assertTrue(hugeGold!!.breakdown.bhori > 0L)
+
+        val speedEngine = SpeedCalculatorEngine()
+        val hugeTime = speedEngine.calculate(
+            target = SpeedSolveTarget.TIME,
+            rawSpeed = "0.000001",
+            speedUnit = SpeedUnitOption.KMH,
+            rawDistance = "999999999999",
+            distanceUnit = DistanceUnitOption.KM,
+            rawHours = "",
+            rawMinutes = "",
+            rawSeconds = ""
+        )
+        assertNotNull(hugeTime)
+
+        val dateEngine = DateCalculatorEngine()
+        val maxClamped = dateEngine.addOrSubtract(LocalDate.of(9999, 1, 1), years = 5000, months = 0, weeks = 0, days = 0, isAdd = true)
+        assertNotNull(maxClamped.resultDate)
+    }
 }

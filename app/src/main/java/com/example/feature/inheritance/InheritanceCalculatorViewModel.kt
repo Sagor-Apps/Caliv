@@ -68,8 +68,8 @@ class InheritanceCalculatorViewModel @Inject constructor(
         recompute(InheritanceUiState())
     }
 
-    fun saveSnapshotToHistory() {
-        val valid = _state.value.evaluation as? FaraidEvaluation.Valid ?: return
+    fun saveSnapshotToHistory(): Boolean {
+        val valid = _state.value.evaluation as? FaraidEvaluation.Valid ?: return false
         val summary = valid.shares.joinToString(", ") { "${it.role.name.lowercase()}:${it.groupFraction}" }
         viewModelScope.launch {
             historyRepository.recordCalculation(
@@ -78,6 +78,7 @@ class InheritanceCalculatorViewModel @Inject constructor(
                 summary
             )
         }
+        return true
     }
 
     private fun recompute(base: InheritanceUiState) {

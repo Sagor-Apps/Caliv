@@ -97,8 +97,8 @@ fun MonCalculatorScreen(
                     icon = CalivIcons.BookmarkAdd,
                     contentDescription = strings.saveToHistory,
                     onClick = {
-                        viewModel.saveToHistory()
-                        onShowMessage(strings.savedToHistory)
+                        val saved = viewModel.saveToHistory()
+                        onShowMessage(if (saved) strings.savedToHistory else strings.nothingToSave)
                     }
                 )
             }

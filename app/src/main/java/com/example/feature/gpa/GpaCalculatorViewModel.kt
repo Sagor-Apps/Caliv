@@ -169,15 +169,30 @@ class GpaCalculatorViewModel @Inject constructor(
         )
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.GPA,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.GPA,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val res = cur.result ?: return
+        val res = cur.result ?: return null
         val scaleTag = if (cur.scale == GpaScale.SCALE_4) "[4.0]" else "[5.0]"
         val items = cur.courses
             .filter { it.credits.isNotBlank() && it.gradePoint.isNotBlank() }
@@ -186,11 +201,7 @@ class GpaCalculatorViewModel @Inject constructor(
         val resText = res.cumulativeCgpaFormatted?.let {
             "GPA ${res.termGpaFormatted} • CGPA $it"
         } ?: "GPA ${res.termGpaFormatted} (${res.totalTermCreditsFormatted} cr)"
-        historyRepository.recordCalculation(
-            calculatorType = CalculatorType.GPA,
-            expression = expr,
-            result = resText
-        )
+        return expr to resText
     }
 
     private fun sanitizeDecimal(raw: String, maxLen: Int): String {

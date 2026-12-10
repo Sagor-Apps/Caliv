@@ -114,7 +114,10 @@ fun HijriCalendarScreen(
                 NeuIconButton(
                     icon = CalivIcons.BookmarkAdd,
                     contentDescription = strings.saveToHistory,
-                    onClick = { viewModel.saveSnapshotToHistory(); onShowMessage(strings.savedToHistory) }
+                    onClick = {
+                        val saved = viewModel.saveSnapshotToHistory()
+                        onShowMessage(if (saved) strings.savedToHistory else strings.nothingToSave)
+                    }
                 )
             }
         )

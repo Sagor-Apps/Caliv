@@ -25,7 +25,17 @@
 
 # Room
 -keep class * extends androidx.room.RoomDatabase
+-keep class com.example.data.local.db.** { *; }
 -dontwarn androidx.room.paging.**
+
+# Type-safe Navigation routes & persisted domain enums/models
+-keep class com.example.ui.navigation.CalivRoute** { *; }
+-keep class com.example.data.remote.** { *; }
+-keep class com.example.domain.model.** { *; }
+-keepclassmembers enum com.example.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
 # OkHttp
 -dontwarn okhttp3.**

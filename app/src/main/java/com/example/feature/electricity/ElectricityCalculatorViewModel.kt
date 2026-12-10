@@ -133,30 +133,39 @@ class ElectricityCalculatorViewModel @Inject constructor(
         recompute(cleared, userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.ELECTRICITY,
+                expression = payload.first,
+                result = payload.second
+            )
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.ELECTRICITY,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
         val rate = cur.ratePerUnitInput.ifEmpty { "0" }
-        when (cur.mode) {
+        return when (cur.mode) {
             ElectricityMode.APPLIANCE -> {
-                val res = cur.applianceResult ?: return
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.ELECTRICITY,
-                    expression = "${res.totalUnitsKwhFormatted} kWh @ $rate/unit",
-                    result = res.totalBillFormatted
-                )
+                val res = cur.applianceResult ?: return null
+                "${res.totalUnitsKwhFormatted} kWh @ $rate/unit" to res.totalBillFormatted
             }
             ElectricityMode.METER_BILL -> {
-                val valid = cur.meterEvaluation as? ElectricityEvaluation.Valid ?: return
+                val valid = cur.meterEvaluation as? ElectricityEvaluation.Valid ?: return null
                 val res = valid.result
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.ELECTRICITY,
-                    expression = "${res.totalUnitsKwhFormatted} kWh @ $rate/unit",
-                    result = res.totalBillFormatted
-                )
+                "${res.totalUnitsKwhFormatted} kWh @ $rate/unit" to res.totalBillFormatted
             }
         }
     }

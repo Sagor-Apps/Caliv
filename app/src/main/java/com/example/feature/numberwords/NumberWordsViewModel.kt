@@ -62,8 +62,8 @@ class NumberWordsViewModel @Inject constructor(
         _state.value = _state.value.copy(inputText = "", result = null)
     }
 
-    fun saveSnapshotToHistory() {
-        val res = _state.value.result ?: return
+    fun saveSnapshotToHistory(): Boolean {
+        val res = _state.value.result ?: return false
         viewModelScope.launch {
             historyRepository.recordCalculation(
                 calculatorType = CalculatorType.NUMBER_WORDS,
@@ -71,6 +71,7 @@ class NumberWordsViewModel @Inject constructor(
                 result = res.englishWords
             )
         }
+        return true
     }
 
     private fun recompute() {

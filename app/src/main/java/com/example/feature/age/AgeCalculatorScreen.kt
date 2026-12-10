@@ -153,8 +153,8 @@ fun AgeCalculatorScreen(
                     onPickPerson2 = { pickerTarget = AgeDateTarget.PERSON_2 },
                     onCopyDifference = copyValue,
                     onSaveHistory = {
-                        viewModel.saveSnapshotToHistory()
-                        onShowMessage(strings.savedToHistory)
+                        val saved = viewModel.saveSnapshotToHistory()
+                        onShowMessage(if (saved) strings.savedToHistory else strings.nothingToSave)
                     }
                 )
             } else {
@@ -164,8 +164,8 @@ fun AgeCalculatorScreen(
                     onPickAsOf = { pickerTarget = AgeDateTarget.AS_OF },
                     onCopy = copyValue,
                     onSaveHistory = {
-                        viewModel.saveSnapshotToHistory()
-                        onShowMessage(strings.savedToHistory)
+                        val saved = viewModel.saveSnapshotToHistory()
+                        onShowMessage(if (saved) strings.savedToHistory else strings.nothingToSave)
                     }
                 )
             }

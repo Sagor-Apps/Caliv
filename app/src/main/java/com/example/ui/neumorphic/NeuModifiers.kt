@@ -253,6 +253,10 @@ private class NeuInteractiveNode(
     }
 
     override fun ContentDrawScope.draw() {
+        if (size.width <= 0f || size.height <= 0f) {
+            drawContent()
+            return
+        }
         val neu = explicitColors ?: currentValueOf(LocalNeuColors)
         val rColor = raisedColor ?: neu.surfaceElevated
         val iColor = insetColor ?: neu.surfaceInset

@@ -91,6 +91,11 @@ class LandCalculatorViewModel @Inject constructor(
                 recordCurrentToHistory()
             }
         }
+        viewModelScope.launch {
+            settingsRepository.dataClearedSignal.collectLatest {
+                recompute(LandUiState(), userEdited = false)
+            }
+        }
     }
 
     fun setArea(raw: String) = recompute(_state.value.copy(areaInput = sanitizeDecimal(raw)), true)
@@ -136,21 +141,34 @@ class LandCalculatorViewModel @Inject constructor(
         recompute(_state.value.copy(areaInput = "", priceInput = ""), userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.LAND,
+                expression = payload.first,
+                result = payload.second
+            )
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
-        val cur = _state.value
-        val res = cur.result ?: return
-        if (cur.areaInput.isBlank()) return
-        val summary = res.totalValueFormatted
-            ?: "${res.decimalFormatted} Dec • ${res.kathaFormatted} Katha"
+        val payload = buildHistoryPayload() ?: return
         historyRepository.recordCalculation(
             calculatorType = CalculatorType.LAND,
-            expression = "${cur.areaInput} ${cur.inputUnit.name}",
-            result = summary
+            expression = payload.first,
+            result = payload.second
         )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
+        val cur = _state.value
+        val res = cur.result ?: return null
+        if (cur.areaInput.isBlank()) return null
+        val summary = res.totalValueFormatted
+            ?: "${res.decimalFormatted} Dec • ${res.kathaFormatted} Katha"
+        return "${cur.areaInput} ${cur.inputUnit.name}" to summary
     }
 
     private fun sanitizeDecimal(raw: String, maxLen: Int = 12): String {

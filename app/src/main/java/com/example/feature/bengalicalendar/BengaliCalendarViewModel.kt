@@ -106,25 +106,23 @@ class BengaliCalendarViewModel @Inject constructor(
         updateState(cur.copy(bnDay = next))
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
         val cur = _state.value
-        viewModelScope.launch {
-            if (cur.direction == BengaliCalDirection.GREGORIAN_TO_BENGALI) {
-                val bn = cur.bengaliResult
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.BENGALI_CALENDAR,
-                    expression = cur.gregorianDate.toString(),
-                    result = "${bn.day}/${bn.monthIndex}/${bn.year} BS"
-                )
-            } else {
-                val greg = cur.gregorianResult ?: return@launch
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.BENGALI_CALENDAR,
-                    expression = "${cur.bnDay}/${cur.bnMonth}/${cur.bnYear} BS",
-                    result = greg.toString()
-                )
-            }
+        val payload: Pair<String, String> = if (cur.direction == BengaliCalDirection.GREGORIAN_TO_BENGALI) {
+            val bn = cur.bengaliResult
+            cur.gregorianDate.toString() to "${bn.day}/${bn.monthIndex}/${bn.year} BS"
+        } else {
+            val greg = cur.gregorianResult ?: return false
+            "${cur.bnDay}/${cur.bnMonth}/${cur.bnYear} BS" to greg.toString()
         }
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.BENGALI_CALENDAR,
+                expression = payload.first,
+                result = payload.second
+            )
+        }
+        return true
     }
 
     private fun updateState(base: BengaliCalendarUiState) {

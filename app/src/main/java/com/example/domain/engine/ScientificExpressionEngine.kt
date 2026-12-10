@@ -86,7 +86,7 @@ class ScientificExpressionEngine {
     private class EvalException(val error: ScientificError) : RuntimeException()
 
     private fun tokenize(raw: String, ans: Double): List<Token> {
-        val input = raw
+        val input = DigitFormatter.fromBanglaDigits(raw)
             .replace("×", "*")
             .replace("÷", "/")
             .replace("−", "-")

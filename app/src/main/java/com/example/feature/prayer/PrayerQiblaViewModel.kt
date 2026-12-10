@@ -74,9 +74,9 @@ class PrayerQiblaViewModel @Inject constructor(
     fun selectMethod(m: PrayerCalcMethod) = recompute(_state.value.copy(method = m))
     fun selectMadhhab(m: AsrMadhhab) = recompute(_state.value.copy(madhhab = m))
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
         val cur = _state.value
-        val res = cur.result ?: return
+        val res = cur.result ?: return false
         val cityName = if (cur.useCustomCoords) "${cur.latInput},${cur.lngInput}" else cur.selectedCity?.nameEn ?: "Location"
         viewModelScope.launch {
             historyRepository.recordCalculation(
@@ -85,6 +85,7 @@ class PrayerQiblaViewModel @Inject constructor(
                 "Fajr ${res.fajr} • Dhuhr ${res.dhuhr} • Maghrib ${res.maghrib} • Qibla ${res.qiblaDegrees}°"
             )
         }
+        return true
     }
 
     private fun recompute(base: PrayerQiblaUiState) {

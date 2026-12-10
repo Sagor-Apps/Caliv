@@ -126,28 +126,37 @@ class AverageCalculatorViewModel @Inject constructor(
         recompute(cleared, userEdited = false)
     }
 
-    fun saveSnapshotToHistory() {
-        viewModelScope.launch { recordCurrentToHistory() }
+    fun saveSnapshotToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.AVERAGE,
+                expression = payload.first,
+                result = payload.second
+            )
+        }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.AVERAGE,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        when (cur.mode) {
+        return when (cur.mode) {
             AverageMode.ARITHMETIC -> {
-                val res = cur.arithmeticResult ?: return
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.AVERAGE,
-                    expression = "Avg: ${cur.arithmeticInput.trim()}",
-                    result = res.meanFormatted
-                )
+                val res = cur.arithmeticResult ?: return null
+                "Avg: ${cur.arithmeticInput.trim()}" to res.meanFormatted
             }
             AverageMode.WEIGHTED -> {
-                val res = (cur.weightedEval as? AverageEval.Valid)?.data ?: return
-                historyRepository.recordCalculation(
-                    calculatorType = CalculatorType.AVERAGE,
-                    expression = "WAvg (${res.count} items)",
-                    result = res.weightedAverageFormatted
-                )
+                val res = (cur.weightedEval as? AverageEval.Valid)?.data ?: return null
+                "WAvg (${res.count} items)" to res.weightedAverageFormatted
             }
         }
     }

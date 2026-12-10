@@ -77,6 +77,11 @@ class BasicCalculatorViewModel @Inject constructor(
                 }
             }
         }
+        viewModelScope.launch {
+            settingsRepository.dataClearedSignal.collectLatest {
+                applyStateToUiAndHandle(BasicCalcState())
+            }
+        }
     }
 
     fun onDigit(digit: Char) {

@@ -81,25 +81,23 @@ class HijriCalendarViewModel @Inject constructor(
         recompute(_state.value.copy(hYear = nextYear, hDay = _state.value.hDay.coerceIn(1, maxD)))
     }
 
-    fun saveSnapshotToHistory() {
+    fun saveSnapshotToHistory(): Boolean {
         val s = _state.value
-        viewModelScope.launch {
-            if (s.direction == HijriCalDirection.GREGORIAN_TO_HIJRI) {
-                val h = s.hijriResult
-                historyRepository.recordCalculation(
-                    CalculatorType.HIJRI_CALENDAR,
-                    "${s.gregorianDate}",
-                    "${h.day}-${h.month}-${h.year} AH"
-                )
-            } else {
-                val g = s.gregorianResult ?: return@launch
-                historyRepository.recordCalculation(
-                    CalculatorType.HIJRI_CALENDAR,
-                    "${s.hDay}-${s.hMonth}-${s.hYear} AH",
-                    "$g"
-                )
-            }
+        val payload: Pair<String, String> = if (s.direction == HijriCalDirection.GREGORIAN_TO_HIJRI) {
+            val h = s.hijriResult
+            "${s.gregorianDate}" to "${h.day}-${h.month}-${h.year} AH"
+        } else {
+            val g = s.gregorianResult ?: return false
+            "${s.hDay}-${s.hMonth}-${s.hYear} AH" to "$g"
         }
+        viewModelScope.launch {
+            historyRepository.recordCalculation(
+                CalculatorType.HIJRI_CALENDAR,
+                payload.first,
+                payload.second
+            )
+        }
+        return true
     }
 
     private fun recompute(base: HijriUiState) {

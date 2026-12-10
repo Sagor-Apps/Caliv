@@ -82,9 +82,9 @@ class TasbihViewModel @Inject constructor(
         _state.value = _state.value.copy(target = t, count = if (t > 0) _state.value.count % t else _state.value.count)
     }
 
-    fun saveSessionToHistory() {
+    fun saveSessionToHistory(): Boolean {
         val cur = _state.value
-        if (cur.totalSessionCount <= 0) return
+        if (cur.totalSessionCount <= 0) return false
         viewModelScope.launch {
             historyRepository.recordCalculation(
                 CalculatorType.TASBIH,
@@ -92,5 +92,6 @@ class TasbihViewModel @Inject constructor(
                 "${cur.totalSessionCount} total (${cur.rounds} rounds)"
             )
         }
+        return true
     }
 }

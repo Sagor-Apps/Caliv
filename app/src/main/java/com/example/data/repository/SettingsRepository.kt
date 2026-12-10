@@ -7,6 +7,9 @@ import com.example.domain.model.AppLanguage
 import com.example.domain.model.AppSettings
 import com.example.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,6 +18,9 @@ class SettingsRepository @Inject constructor(
     private val dataStore: SettingsDataStore
 ) {
     val settings: Flow<AppSettings> = dataStore.settingsFlow
+
+    private val _dataClearedSignal = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val dataClearedSignal: SharedFlow<Unit> = _dataClearedSignal.asSharedFlow()
 
     suspend fun setThemeMode(mode: ThemeMode) = dataStore.setThemeMode(mode)
     suspend fun setAccentColor(option: AccentColorOption) = dataStore.setAccentColor(option)
@@ -26,7 +32,10 @@ class SettingsRepository @Inject constructor(
     suspend fun setHistoryEnabled(enabled: Boolean) = dataStore.setHistoryEnabled(enabled)
     suspend fun toggleFavoriteCurrency(code: String) = dataStore.toggleFavoriteCurrency(code)
     suspend fun addRecentCurrency(code: String) = dataStore.addRecentCurrency(code)
-    suspend fun resetAll() = dataStore.resetAll()
+    suspend fun resetAll() {
+        dataStore.resetAll()
+        _dataClearedSignal.tryEmit(Unit)
+    }
 
     suspend fun loadLastBasicCalc() = dataStore.loadLastBasicCalc()
     suspend fun saveLastBasicCalc(saved: SavedBasicCalc) = dataStore.saveLastBasicCalc(saved)

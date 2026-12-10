@@ -129,6 +129,18 @@ class MonCalculatorViewModel @Inject constructor(
                     recordCurrentToHistory()
                 }
         }
+        viewModelScope.launch {
+            settingsRepository.dataClearedSignal.collectLatest {
+                recompute(
+                    input = "",
+                    mode = MonConversionMode.KG_TO_MON,
+                    kgPerMon = "40",
+                    priceText = "",
+                    priceUnit = MonPriceUnit.PER_MON,
+                    userEdited = false
+                )
+            }
+        }
     }
 
     fun setWeightText(raw: String) {
@@ -216,16 +228,31 @@ class MonCalculatorViewModel @Inject constructor(
         )
     }
 
-    fun saveToHistory() {
+    fun saveToHistory(): Boolean {
+        val payload = buildHistoryPayload() ?: return false
         viewModelScope.launch {
-            recordCurrentToHistory()
+            historyRepository.recordCalculation(
+                calculatorType = CalculatorType.MON,
+                expression = payload.first,
+                result = payload.second
+            )
         }
+        return true
     }
 
     private suspend fun recordCurrentToHistory() {
+        val payload = buildHistoryPayload() ?: return
+        historyRepository.recordCalculation(
+            calculatorType = CalculatorType.MON,
+            expression = payload.first,
+            result = payload.second
+        )
+    }
+
+    private fun buildHistoryPayload(): Pair<String, String>? {
         val cur = _state.value
-        val res = cur.result ?: return
-        if (res.inputValue.compareTo(java.math.BigDecimal.ZERO) <= 0) return
+        val res = cur.result ?: return null
+        if (res.inputValue.compareTo(java.math.BigDecimal.ZERO) <= 0) return null
         val baseExpr = if (cur.mode == MonConversionMode.KG_TO_MON) {
             "${cur.inputText} kg → Mon"
         } else {
@@ -248,11 +275,7 @@ class MonCalculatorViewModel @Inject constructor(
         } else {
             outBase
         }
-        historyRepository.recordCalculation(
-            calculatorType = CalculatorType.MON,
-            expression = expr,
-            result = out
-        )
+        return expr to out
     }
 
     private fun sanitizeDecimal(raw: String, maxLen: Int): String {
