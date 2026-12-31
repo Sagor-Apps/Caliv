@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Caliv" parent="android:Theme.Material.NoActionBar" />
+
+    <style name="Theme.Caliv.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#E9EDF3</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>
+        <item name="postSplashScreenTheme">@style/Theme.Caliv</item>
+    </style>
+</resources>
